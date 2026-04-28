@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AFABS Advanced Rule Builder</title>
+    <style>
+        :root { --bg: #0d1117; --card: #161b22; --accent: #d32f2f; --text: #c9d1d9; }
+        body { background: var(--bg); color: var(--text); font-family: sans-serif; margin: 0; padding: 10px; }
+        .bin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .bin-card { background: var(--card); border: 1px solid #30363d; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; }
+        .bin-card h3 { margin: 0 0 8px 0; color: var(--accent); font-size: 0.9rem; text-align: center; border-bottom: 1px solid #30363d; }
+        label { font-size: 0.7rem; color: #8b949e; margin-top: 5px; }
+        select, input { width: 100%; background: #0d1117; color: white; border: 1px solid #30363d; padding: 5px; border-radius: 4px; font-size: 0.8rem; box-sizing: border-box; }
+        .controls { margin-top: 15px; text-align: right; }
+        button { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2 style="color:var(--accent); margin:0 0 10px 0;">AFABS Rule Builder <span style="font-size:0.75rem; color:#58a6ff;">{{ status }}</span></h2>
+
+    <form id="configForm" class="bin-grid">
+        {% for i in range(1, 9) %}
+        <div class="bin-card">
+            <h3>BIN {{ i }}</h3>
+            {% if i == 8 %}
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: #8b949e; padding: 10px;">
+                <p><strong>Other / Overflow</strong><br><br>Any cards not matching Bins 1-7 will automatically be sorted here.</p>
+            </div>
+            <input type="hidden" name="bin_8_is_other" value="true">
+            {% else %}
+            <label>Specific Card Name</label>
+            <input list="card-list" name="bin_{{ i }}_name" placeholder="Start typing...">
+
+            <div style="display:flex; gap:5px;">
+                <div style="flex:1;">
+                    <label>Hero Type</label>
+                    <select name="bin_{{ i }}_hero_type">
+                        <option value="Any">N/A</option>
+                        {% for ht in hero_types %}<option value="{{ ht }}">{{ ht }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div style="flex:1;">
+                    <label>Card Type</label>
+                    <select name="bin_{{ i }}_card_type">
+                        <option value="Any">N/A</option>
+                        {% for ct in card_types %}<option value="{{ ct }}">{{ ct }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <label>Expansion Set</label>
+            <select name="bin_{{ i }}_set">
+                <option value="Any">N/A</option>
+                {% for s in sets %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+            </select>
+
+            <div style="display:flex; gap:5px;">
+                <div style="flex:1;">
+                    <label>Pitch</label>
+                    <select name="bin_{{ i }}_pitch">
+                        <option value="Any">N/A</option>
+                        {% for p in pitches %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div style="flex:1;">
+                    <label>Rarity</label>
+                    <select name="bin_{{ i }}_rarity">
+                        <option value="Any">N/A</option>
+                        {% for r in rarities %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <datalist id="card-list">
+            {% for name in names %}<option value="{{ name }}">{% endfor %}
+        </datalist>
+    </form>
+
+    <div class="controls">
+        <button type="button" onclick="saveConfig()">SAVE MACHINE CONFIG</button>
+    </div>
+
+    <script>
+        async function saveConfig() {
+            const form = document.getElementById('configForm');
+            const data = Object.fromEntries(new FormData(form).entries());
+            const response = await fetch('/save-config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (response.ok) alert("Rules updated! Jasper is ready to sort.");
+        }
+    </script>
+</body>
+</html>
